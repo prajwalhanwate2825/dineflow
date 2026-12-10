@@ -85,9 +85,11 @@ drop policy if exists "Owners manage their restaurants" on public.restaurants;
 create policy "Owners manage their restaurants" on public.restaurants
 for all to authenticated using (owner_id = auth.uid()) with check (owner_id = auth.uid());
 
+-- Expose only public restaurant details; do not expose owner_id to customers.
 drop policy if exists "Public can view active restaurants" on public.restaurants;
-create policy "Public can view active restaurants" on public.restaurants
-for select to anon, authenticated using (true);
+create or replace view public.restaurant_public_info as
+select id, name, slug, currency from public.restaurants;
+grant select on public.restaurant_public_info to anon, authenticated;
 
 drop policy if exists "Owners manage their tables" on public.dining_tables;
 create policy "Owners manage their tables" on public.dining_tables
@@ -232,5 +234,6 @@ grant execute on function public.submit_customer_order(uuid,text,text,jsonb) to 
 revoke all on function public.submit_customer_review(text,integer,text,text) from public;
 grant execute on function public.submit_customer_review(text,integer,text,text) to anon, authenticated;
 
-grant select on public.restaurants, public.menu_items, public.reviews to anon, authenticated;
+revoke all on public.restaurants from anon;
+grant select on public.menu_items, public.reviews to anon, authenticated;
 grant select, insert, update, delete on public.restaurants, public.dining_tables, public.menu_items, public.orders, public.order_items, public.reviews to authenticated;
