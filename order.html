@@ -11,8 +11,8 @@
 <script>
 /* Add the NEW DineFlow Supabase Project URL and publishable/anon key here after project setup.
    Never use a service_role or secret key in this public page. */
-const SUPABASE_URL='YOUR_SUPABASE_PROJECT_URL';
-const SUPABASE_KEY='YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY';
+const SUPABASE_URL='https://orijzgqbxbybvfhzvfhza.supabase.co';
+const SUPABASE_KEY='sb_publishable_qo2p8UR8dcdDrdEIQ9G41w_eZ26syLf';
 const params=new URLSearchParams(location.search),slug=params.get('restaurant'),tableQr=params.get('table');
 const $=s=>document.querySelector(s);let db,restaurant,items=[],cart={};
 const money=n=>'₹'+Number(n||0).toLocaleString('en-IN');
