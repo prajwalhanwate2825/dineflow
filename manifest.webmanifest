@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "DineFlow - Restaurant Management",
+  "short_name": "DineFlow",
+  "description": "Restaurant orders, tables, menu, sales and reports.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f7f5",
+  "theme_color": "#123c2b",
+  "icons": [
+    {
+      "src": "./icons/dineflow.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
