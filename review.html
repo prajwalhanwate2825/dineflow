@@ -7,8 +7,8 @@
 <script>
 /* Configure with the NEW DineFlow project's URL and publishable/anon key.
    Never put a service_role or secret key in this public page. */
-const SUPABASE_URL='YOUR_SUPABASE_PROJECT_URL';
-const SUPABASE_KEY='YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY';
+const SUPABASE_URL='https://orijzgqbxbybvfhzvfhza.supabase.co';
+const SUPABASE_KEY='sb_publishable_qo2p8UR8dcdDrdEIQ9G41w_eZ26syLf';
 const slug=new URLSearchParams(location.search).get('restaurant');let rating=0;
 const $=s=>document.querySelector(s);
 function status(t,err=false){$('#status').textContent=t;$('#status').className=err?'error':'muted'}
