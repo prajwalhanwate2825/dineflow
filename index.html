@@ -197,29 +197,54 @@ db.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'){setT
 boot();
 </script><script>
 (function(){
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', function(){
-      navigator.serviceWorker.register('./sw.js').catch(function(err){console.warn('DineFlow offline setup:',err);});
+  var installPrompt=null,refreshAfterUpdate=false;
+  function showUpdate(registration){
+    if(!registration||!registration.waiting)return;
+    if(document.getElementById('dineflowUpdateBanner'))return;
+    var banner=document.createElement('div');
+    banner.id='dineflowUpdateBanner';
+    banner.style.cssText='position:fixed;top:12px;left:50%;transform:translateX(-50%);width:min(94%,460px);z-index:100000;background:#123c2b;color:#fff;padding:13px 14px;border-radius:13px;box-shadow:0 4px 18px #0004;display:flex;align-items:center;justify-content:space-between;gap:12px;font:14px system-ui';
+    var msg=document.createElement('span');msg.textContent='A new DineFlow update is ready.';
+    var btn=document.createElement('button');btn.type='button';btn.textContent='Update Now';
+    btn.style.cssText='background:#fff;color:#123c2b;border:0;border-radius:8px;padding:9px 12px;font-weight:700;white-space:nowrap';
+    btn.addEventListener('click',function(){
+      btn.disabled=true;btn.textContent='Updating…';refreshAfterUpdate=true;
+      registration.waiting.postMessage({type:'SKIP_WAITING'});
+    });
+    banner.append(msg,btn);document.body.appendChild(banner);
+  }
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.addEventListener('controllerchange',function(){
+      if(refreshAfterUpdate)window.location.reload();
+    });
+    window.addEventListener('load',function(){
+      navigator.serviceWorker.register('./sw.js').then(function(registration){
+        if(registration.waiting&&navigator.serviceWorker.controller)showUpdate(registration);
+        registration.addEventListener('updatefound',function(){
+          var worker=registration.installing;
+          if(!worker)return;
+          worker.addEventListener('statechange',function(){
+            if(worker.state==='installed'&&navigator.serviceWorker.controller)showUpdate(registration);
+          });
+        });
+        registration.update().catch(function(){});
+      }).catch(function(err){console.warn('DineFlow offline setup:',err);});
     });
   }
-  var installPrompt=null;
   window.addEventListener('beforeinstallprompt',function(event){
-    event.preventDefault(); installPrompt=event;
-    if(document.getElementById('dineflowInstallBtn')) return;
+    event.preventDefault();installPrompt=event;
+    if(document.getElementById('dineflowInstallBtn'))return;
     var btn=document.createElement('button');
-    btn.id='dineflowInstallBtn'; btn.type='button'; btn.textContent='Install DineFlow';
+    btn.id='dineflowInstallBtn';btn.type='button';btn.textContent='Install DineFlow';
     btn.style.cssText='position:fixed;right:14px;bottom:14px;z-index:99999;background:#123c2b;color:#fff;border:0;border-radius:24px;padding:12px 17px;font:600 14px system-ui;box-shadow:0 3px 14px #0003';
     btn.addEventListener('click',async function(){
       if(!installPrompt)return;
-      installPrompt.prompt();
-      await installPrompt.userChoice;
-      installPrompt=null; btn.remove();
+      installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;btn.remove();
     });
     document.body.appendChild(btn);
   });
   window.addEventListener('appinstalled',function(){
-    var btn=document.getElementById('dineflowInstallBtn'); if(btn)btn.remove();
-    installPrompt=null;
+    var btn=document.getElementById('dineflowInstallBtn');if(btn)btn.remove();installPrompt=null;
   });
 })();
 </script>
