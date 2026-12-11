@@ -130,10 +130,8 @@ begin
 end;
 $$;
 
-revoke all on function public.submit_customer_order(uuid,text,text,jsonb) from public, anon, authenticated;
 revoke all on function public.submit_customer_order(uuid,text,text,jsonb,uuid) from public;
 grant execute on function public.submit_customer_order(uuid,text,text,jsonb,uuid) to anon, authenticated;
-revoke all on function public.submit_customer_review(text,integer,text,text) from public, anon, authenticated;
 revoke all on function public.submit_customer_review(text,integer,text,text,uuid) from public;
 grant execute on function public.submit_customer_review(text,integer,text,text,uuid) to anon, authenticated;
 
