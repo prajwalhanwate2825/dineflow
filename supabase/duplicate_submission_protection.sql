@@ -36,19 +36,6 @@ begin
     raise exception 'Please refresh the ordering page and try again.';
   end if;
 
-  insert into public.orders(customer_request_id, restaurant_id, table_id, table_number, customer_name, customer_note, total)
-  values (p_request_id, (select restaurant_id from public.dining_tables where qr_code = p_table_qr and is_active = true),
-          null, 0, null, null, 0)
-  on conflict (customer_request_id) where customer_request_id is not null do nothing
-  returning id into v_order_id;
-
-  if v_order_id is not null then
-    delete from public.orders where id = v_order_id;
-  else
-    select id into v_order_id from public.orders where customer_request_id = p_request_id;
-    if v_order_id is not null then return v_order_id; end if;
-  end if;
-
   if p_items is null or jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) = 0 then
     raise exception 'Please add at least one menu item.';
   end if;
@@ -137,9 +124,9 @@ begin
 end;
 $$;
 
-revoke all on function public.submit_customer_order(uuid,text,text,jsonb) from public;
+revoke all on function public.submit_customer_order(uuid,text,text,jsonb) from public, anon, authenticated;
 revoke all on function public.submit_customer_order(uuid,text,text,jsonb,uuid) from public;
 grant execute on function public.submit_customer_order(uuid,text,text,jsonb,uuid) to anon, authenticated;
-revoke all on function public.submit_customer_review(text,integer,text,text) from public;
+revoke all on function public.submit_customer_review(text,integer,text,text) from public, anon, authenticated;
 revoke all on function public.submit_customer_review(text,integer,text,text,uuid) from public;
 grant execute on function public.submit_customer_review(text,integer,text,text,uuid) to anon, authenticated;
