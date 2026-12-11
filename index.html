@@ -197,7 +197,7 @@ db.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'){setT
 boot();
 </script><script>
 (function(){
-  var installPrompt=null,refreshAfterUpdate=false;
+  var installPrompt=null,refreshAfterUpdate=false,swRegistration=null,checkBtn=null;
   function showUpdate(registration){
     if(!registration||!registration.waiting)return;
     if(document.getElementById('dineflowUpdateBanner'))return;
@@ -213,22 +213,64 @@ boot();
     });
     banner.append(msg,btn);document.body.appendChild(banner);
   }
+  function watchRegistration(registration){
+    swRegistration=registration;
+    if(registration.waiting&&navigator.serviceWorker.controller)showUpdate(registration);
+    registration.addEventListener('updatefound',function(){
+      var worker=registration.installing;
+      if(!worker)return;
+      worker.addEventListener('statechange',function(){
+        if(worker.state==='installed'&&navigator.serviceWorker.controller)showUpdate(registration);
+      });
+    });
+  }
+  function checkForUpdates(){
+    if(!swRegistration){
+      setCheckStatus('Update checker is starting. Try again in a moment.');
+      return;
+    }
+    setCheckStatus('Checking for updates…');
+    var hadWaiting=!!swRegistration.waiting;
+    swRegistration.update().then(function(){
+      if(swRegistration.waiting){
+        showUpdate(swRegistration);
+        setCheckStatus('Update found. Tap Update Now above.');
+      }else if(!hadWaiting){
+        setCheckStatus('No update found. DineFlow is up to date.');
+      }
+    }).catch(function(){
+      setCheckStatus('Could not check. Please connect to the internet.');
+    });
+  }
+  function setCheckStatus(message){
+    var status=document.getElementById('dineflowUpdateStatus');
+    if(status)status.textContent=message;
+  }
+  function addCheckButton(){
+    if(document.getElementById('dineflowCheckUpdateBtn'))return;
+    var wrap=document.createElement('div');
+    wrap.style.cssText='position:fixed;left:12px;bottom:12px;z-index:99998;display:grid;gap:5px;max-width:min(90vw,280px)';
+    checkBtn=document.createElement('button');
+    checkBtn.id='dineflowCheckUpdateBtn';checkBtn.type='button';checkBtn.textContent='Check for Updates';
+    checkBtn.style.cssText='background:#fff;color:#123c2b;border:1px solid #cbd9cf;border-radius:22px;padding:11px 15px;font:650 13px system-ui;box-shadow:0 3px 14px #0002';
+    checkBtn.addEventListener('click',checkForUpdates);
+    var status=document.createElement('small');status.id='dineflowUpdateStatus';status.style.cssText='background:#fff;color:#345;padding:5px 8px;border-radius:7px;box-shadow:0 2px 8px #0001;font:11px system-ui';
+    status.textContent='Tap to check the latest version.';
+    wrap.append(checkBtn,status);document.body.appendChild(wrap);
+  }
   if('serviceWorker' in navigator){
     navigator.serviceWorker.addEventListener('controllerchange',function(){
       if(refreshAfterUpdate)window.location.reload();
     });
     window.addEventListener('load',function(){
+      addCheckButton();
       navigator.serviceWorker.register('./sw.js').then(function(registration){
-        if(registration.waiting&&navigator.serviceWorker.controller)showUpdate(registration);
-        registration.addEventListener('updatefound',function(){
-          var worker=registration.installing;
-          if(!worker)return;
-          worker.addEventListener('statechange',function(){
-            if(worker.state==='installed'&&navigator.serviceWorker.controller)showUpdate(registration);
-          });
-        });
+        watchRegistration(registration);
         registration.update().catch(function(){});
-      }).catch(function(err){console.warn('DineFlow offline setup:',err);});
+      }).catch(function(err){
+        setCheckStatus('Offline update service unavailable.');
+        console.warn('DineFlow offline setup:',err);
+      });
     });
   }
   window.addEventListener('beforeinstallprompt',function(event){
