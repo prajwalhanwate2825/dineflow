@@ -15,6 +15,12 @@ create unique index if not exists idx_reviews_customer_request_id
   on public.reviews(customer_request_id)
   where customer_request_id is not null;
 
+-- Remove the older public RPC overloads so callers cannot bypass the
+-- request-id check by invoking the legacy four-argument functions.
+-- This removes function definitions only; it does not delete any data.
+drop function if exists public.submit_customer_order(uuid,text,text,jsonb);
+drop function if exists public.submit_customer_review(text,integer,text,text);
+
 create or replace function public.submit_customer_order(
   p_table_qr uuid,
   p_customer_name text,
@@ -130,3 +136,6 @@ grant execute on function public.submit_customer_order(uuid,text,text,jsonb,uuid
 revoke all on function public.submit_customer_review(text,integer,text,text) from public, anon, authenticated;
 revoke all on function public.submit_customer_review(text,integer,text,text,uuid) from public;
 grant execute on function public.submit_customer_review(text,integer,text,text,uuid) to anon, authenticated;
+
+-- Refresh the Supabase REST API function schema cache.
+notify pgrst, 'reload schema';
