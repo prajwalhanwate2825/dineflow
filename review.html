@@ -15,11 +15,11 @@
    Never put a service_role or secret key in this public page. */
 const SUPABASE_URL='https://orijzgqbxybvfhzvfhza.supabase.co';
 const SUPABASE_KEY='sb_publishable_qo2p8UR8dcdDrdEIQ9G41w_eZ26syLf';
-const slug=new URLSearchParams(location.search).get('restaurant');let rating=0;
+const slug=new URLSearchParams(location.search).get('restaurant');let rating=0,reviewRequestId=null;
 const $=s=>document.querySelector(s);
 function status(t,err=false){$('#status').textContent=t;$('#status').className=err?'error':'muted'}
 $('#stars').onclick=e=>{let b=e.target.closest('[data-rating]');if(!b)return;rating=Number(b.dataset.rating);document.querySelectorAll('[data-rating]').forEach(x=>x.classList.toggle('active',Number(x.dataset.rating)<=rating))};
-$('#send').onclick=async()=>{if(!slug){status('Review link is incomplete.',true);return}if(!rating){status('Please choose a star rating.',true);return}if(SUPABASE_URL.startsWith('YOUR_')||SUPABASE_KEY.startsWith('YOUR_')){status('The review service is being connected. Please try again later.',true);return}$('#send').disabled=true;try{let db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);let r=await db.rpc('submit_customer_review',{p_restaurant_slug:slug,p_rating:rating,p_customer_name:$('#name').value.trim()||null,p_comment:$('#comment').value.trim()||null});if(r.error)throw r.error;status('Thank you! Your review has been submitted for approval.');$('#send').textContent='Submitted'}catch(e){status(e.message||'Could not submit review.',true);$('#send').disabled=false}};
+$('#send').onclick=async()=>{if(!slug){status('Review link is incomplete.',true);return}if(!rating){status('Please choose a star rating.',true);return}if(SUPABASE_URL.startsWith('YOUR_')||SUPABASE_KEY.startsWith('YOUR_')){status('The review service is being connected. Please try again later.',true);return}if(!reviewRequestId)reviewRequestId=crypto.randomUUID();$('#send').disabled=true;try{let db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);let r=await db.rpc('submit_customer_review',{p_restaurant_slug:slug,p_rating:rating,p_customer_name:$('#name').value.trim()||null,p_comment:$('#comment').value.trim()||null,p_request_id:reviewRequestId});if(r.error)throw r.error;status('Thank you! Your review has been submitted for approval.');$('#send').textContent='Submitted'}catch(e){status(e.message||'Could not submit review.',true);$('#send').disabled=false}};
 if(!slug)status('This review link is incomplete.',true);
 </script><script>
 (function(){
