@@ -1,4 +1,4 @@
-const CACHE_NAME='dineflow-pwa-v3';
+const CACHE_NAME='dineflow-pwa-v4';
 const APP_SHELL=[
   './',
   './index.html',
@@ -16,7 +16,11 @@ self.addEventListener('install',event=>{
   );
 });
 
-self.addEventListener('message',event=>{\n  if(event.data&&event.data.type==='SKIP_WAITING') self.skipWaiting();\n});\n\nself.addEventListener('activate',event=>{
+self.addEventListener('message',event=>{
+  if(event.data&&event.data.type==='SKIP_WAITING') self.skipWaiting();
+});
+
+self.addEventListener('activate',event=>{
   event.waitUntil(
     caches.keys()
       .then(keys=>Promise.all(
